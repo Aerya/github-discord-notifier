@@ -1,3 +1,4 @@
+import re
 import secrets
 from urllib.parse import urlparse
 
@@ -447,7 +448,19 @@ def repositories():
         global_config=global_config,
         global_webhook_ids=global_webhook_ids,
         webhook_ready=bool(_webhook_endpoint()),
+        excluded_authors=setting_get("excluded_authors", ""),
     )
+
+
+@bp.post("/depots/auteurs-exclus")
+@login_required
+def repositories_excluded_authors():
+    require_csrf()
+    logins = re.split(r"[\s,;]+", request.form.get("excluded_authors", ""))
+    normalised = sorted({login.lstrip("@").lower() for login in logins if login.lstrip("@")})
+    setting_set("excluded_authors", "\n".join(normalised))
+    flash("Auteurs exclus mis à jour pour les issues et les PR de tous les dépôts.", "success")
+    return redirect(url_for("main.repositories"))
 
 
 @bp.post("/depots/synchroniser")

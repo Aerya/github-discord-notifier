@@ -100,6 +100,16 @@
   </form>
 </section>
 
+<section class="panel">
+  <div class="panel-head"><div><h2>Auteurs exclus</h2><p>Ignorer les issues et les PR créées par ces comptes, sur tous les dépôts surveillés. La comparaison ignore les majuscules.</p></div></div>
+  <form method="post" action="{{ url_for('main.repositories_excluded_authors') }}" class="stack">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label for="excluded-authors">Comptes GitHub séparés par des espaces ou des virgules</label>
+    <input id="excluded-authors" name="excluded_authors" type="text" value="{{ excluded_authors.split()|join(', ') }}" placeholder="compte1, compte2">
+    <button class="secondary" type="submit">Enregistrer les exclusions</button>
+  </form>
+</section>
+
 <details class="panel advanced-panel">
   <summary>
     <div><h2>3. Exceptions Dependabot par dépôt</h2><small>Ouvrir pour gérer les exceptions sans modifier les autres alertes ni les destinations Discord.</small></div>

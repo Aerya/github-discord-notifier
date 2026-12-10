@@ -1,3 +1,5 @@
+import re
+
 from .db import setting_get
 from .discord import (
     action_embed,
@@ -8,6 +10,11 @@ from .discord import (
     star_embed,
 )
 from .security import decrypt_secret
+
+
+def _author_excluded(author):
+    excluded = re.split(r"[\s,;]+", setting_get("excluded_authors", "") or "")
+    return author.lower() in {login.lstrip("@").lower() for login in excluded if login}
 
 
 def _seen(db, key):
@@ -220,6 +227,12 @@ def process_github_delivery(app, db, event, payload, delivery_id):
             db.commit()
             return True
         issue = payload.get("issue") or {}
+        author = (issue.get("user") or {}).get("login") or sender
+        if _author_excluded(author):
+            return _finish_ignored(
+                db, repo, delivery_key, "issues", issue.get("title"), author,
+                "Auteur exclu des notifications",
+            )
         return _send_to_discord(
             app,
             db,
@@ -240,6 +253,11 @@ def process_github_delivery(app, db, event, payload, delivery_id):
         pr = payload.get("pull_request") or {}
         login = (setting_get("github_login", "") or "").lower()
         pr_author = (pr.get("user") or {}).get("login") or sender
+        if _author_excluded(pr_author):
+            return _finish_ignored(
+                db, repo, delivery_key, "prs", pr.get("title"), pr_author,
+                "Auteur exclu des notifications",
+            )
         is_dependabot = pr_author.lower() == "dependabot[bot]"
         if repo["ignore_dependabot_prs"] and is_dependabot:
             return _finish_ignored(
@@ -251,7 +269,7 @@ def process_github_delivery(app, db, event, payload, delivery_id):
                 pr_author,
                 "PR créée par Dependabot",
             )
-        if repo["ignore_own_prs"] and sender.lower() == login:
+        if repo["ignore_own_prs"] and pr_author.lower() == login:
             return _finish_ignored(
                 db,
                 repo,
