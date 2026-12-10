@@ -150,3 +150,5 @@ Les journaux indiquent notamment :
 ## Licence
 
 MIT
+
+Les auteurs exclus se configurent sur la page "Dépôts". Le filtre s'applique aux nouvelles issues et PR de tous les dépôts surveillés, y compris ceux ajoutés ensuite. Saisissez les comptes séparés par des espaces ou des virgules, avec ou sans @. La comparaison ignore les majuscules et utilise l'auteur de l'issue ou de la PR, même si le webhook est déclenché par un autre compte. Les événements ignorés restent consultables dans le journal. Ce filtre complète les options existantes pour vos propres PR et Dependabot.

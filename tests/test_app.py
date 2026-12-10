@@ -77,3 +77,18 @@ def test_global_configuration_is_shown_after_applying_it(tmp_path):
     assert 'name="action_cancelled" checked' in page
     assert 'name="action_failure" >' in page
     assert 'name="webhook_id" value="1" checked' in page
+
+
+def test_excluded_authors_require_csrf_and_persist_without_selected_repositories(tmp_path):
+    app = make_app(tmp_path)
+    client = app.test_client()
+    with client.session_transaction() as session:
+        session["user_id"] = 1
+        session["_csrf"] = "csrf"
+    assert client.post("/depots/auteurs-exclus", data={"excluded_authors": "bad"}).status_code == 400
+    response = client.post("/depots/auteurs-exclus", data={"_csrf": "csrf", "excluded_authors": "@Aerya, KESUROF; aerya"})
+    assert response.status_code == 302
+    with app.app_context():
+        from app.db import setting_get
+        assert setting_get("excluded_authors") == "aerya\nkesurof"
+    assert 'value="aerya, kesurof"' in client.get("/depots").get_data(as_text=True)
